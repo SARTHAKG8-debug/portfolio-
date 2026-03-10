@@ -10,27 +10,37 @@ const Loading = ({ percent }: { percent: number }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [clicked, setClicked] = useState(false);
 
-  if (percent >= 100) {
-    setTimeout(() => {
+  useEffect(() => {
+    if (percent < 100) return;
+
+    const timer1 = setTimeout(() => {
       setLoaded(true);
-      setTimeout(() => {
+      const timer2 = setTimeout(() => {
         setIsLoaded(true);
       }, 1000);
+      return () => clearTimeout(timer2);
     }, 600);
-  }
+
+    return () => clearTimeout(timer1);
+  }, [percent]);
 
   useEffect(() => {
+    if (!isLoaded) return;
+
+    let timer: ReturnType<typeof setTimeout>;
     import("./utils/initialFX").then((module) => {
-      if (isLoaded) {
-        setClicked(true);
-        setTimeout(() => {
-          if (module.initialFX) {
-            module.initialFX();
-          }
-          setIsLoading(false);
-        }, 900);
-      }
+      setClicked(true);
+      timer = setTimeout(() => {
+        if (module.initialFX) {
+          module.initialFX();
+        }
+        setIsLoading(false);
+      }, 900);
     });
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [isLoaded]);
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
@@ -62,8 +72,8 @@ const Loading = ({ percent }: { percent: number }) => {
       <div className="loading-screen">
         <div className="loading-marquee">
           <Marquee>
-            <span> Full Stack Developer</span> <span>Software Engineer</span>
-            <span> Full Stack Developer</span> <span>Software Engineer</span>
+            <span> Data Scientist</span> <span>Data Analyst</span>
+            <span> Data Scientist</span> <span>Data Analyst</span>
           </Marquee>
         </div>
         <div

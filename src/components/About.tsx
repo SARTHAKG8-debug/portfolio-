@@ -6,11 +6,12 @@ const About = () => {
       <div className="about-me">
         <h3 className="title">About Me</h3>
         <p className="para">
-          Full Stack Developer with 4+ years of experience building scalable web
-          applications using React.js, Angular, Next.js, Node.js, and NestJS. Skilled
-          in microservices architecture, CMS development, and low-code platforms.
-          Passionate about creating high-performance, production-ready solutions
-          from concept to deployment.
+          I'm Sarthak Goyal, a Data Science and Machine Learning enthusiast
+          passionate about turning raw data into actionable insights. I build
+          data-driven solutions using Python, machine learning, and analytics
+          tools to solve real-world problems. My work focuses on predictive
+          modeling, data analysis, and developing intelligent systems that help
+          organizations make smarter decisions.
         </p>
       </div>
     </div>

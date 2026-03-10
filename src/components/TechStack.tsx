@@ -11,18 +11,23 @@ import {
   RapierRigidBody,
 } from "@react-three/rapier";
 
-const textureLoader = new THREE.TextureLoader();
-const imageUrls = [
-  "/images/react2.webp",
-  "/images/next2.webp",
-  "/images/node2.webp",
-  "/images/express.webp",
-  "/images/mongo.webp",
-  "/images/mysql.webp",
-  "/images/typescript.webp",
-  "/images/javascript.webp",
+const techLabels = [
+  "Python",
+  "SQL",
+  "R",
+  "NumPy",
+  "Pandas",
+  "Spark",
+  "Scikit\nLearn",
+  "Tensor\nFlow",
+  "Power\nBI",
+  "Tableau",
+  "Excel",
+  "PyTorch",
+  "OpenCV",
+  "Keras",
+  "Seaborn"
 ];
-const textures = imageUrls.map((url) => textureLoader.load(url));
 
 const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
 
@@ -127,6 +132,63 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
 const TechStack = () => {
   const [isActive, setIsActive] = useState(false);
 
+  // Generate textures and materials inside the component
+  const texturesAndMaterials = useMemo(() => {
+    return techLabels.map((label) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d")!;
+      
+      // Clean white background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle gradient
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(1, "#f8fafc");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Muted border
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 15;
+      ctx.strokeRect(0, 0, 512, 512);
+
+      // Black text
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "bold 80px Inter, sans-serif";
+      
+      const lines = label.split("\n");
+      if (lines.length === 1) {
+        ctx.fillText(label, 256, 256);
+      } else {
+        ctx.fillText(lines[0], 256, 210);
+        ctx.fillText(lines[1], 256, 300);
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.anisotropy = 16;
+      texture.colorSpace = THREE.SRGBColorSpace; // Critical for correct colors
+      
+      const material = new THREE.MeshPhysicalMaterial({
+        map: texture,
+        emissive: "#ffffff",
+        emissiveMap: texture,
+        emissiveIntensity: 0.1,
+        metalness: 0,
+        roughness: 0.4,
+        clearcoat: 0.3,
+        color: "white"
+      });
+
+      return material;
+    });
+  }, []);
+
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY || document.documentElement.scrollTop;
@@ -151,20 +213,6 @@ const TechStack = () => {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
-  const materials = useMemo(() => {
-    return textures.map(
-      (texture) =>
-        new THREE.MeshPhysicalMaterial({
-          map: texture,
-          emissive: "#ffffff",
-          emissiveMap: texture,
-          emissiveIntensity: 0.3,
-          metalness: 0.5,
-          roughness: 1,
-          clearcoat: 0.1,
-        })
-    );
-  }, []);
 
   return (
     <div className="techstack">
@@ -177,34 +225,39 @@ const TechStack = () => {
         onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
         className="tech-canvas"
       >
-        <ambientLight intensity={1} />
+        <ambientLight intensity={1.5} />
         <spotLight
           position={[20, 20, 25]}
           penumbra={1}
           angle={0.2}
           color="white"
+          intensity={2}
           castShadow
           shadow-mapSize={[512, 512]}
         />
-        <directionalLight position={[0, 5, -4]} intensity={2} />
+        <directionalLight position={[0, 5, -4]} intensity={2.5} />
         <Physics gravity={[0, 0, 0]}>
           <Pointer isActive={isActive} />
           {spheres.map((props, i) => (
             <SphereGeo
               key={i}
               {...props}
-              material={materials[Math.floor(Math.random() * materials.length)]}
+              material={
+                texturesAndMaterials[
+                  Math.floor(Math.random() * texturesAndMaterials.length)
+                ]
+              }
               isActive={isActive}
             />
           ))}
         </Physics>
         <Environment
           files="/models/char_enviorment.hdr"
-          environmentIntensity={0.5}
+          environmentIntensity={1}
           environmentRotation={[0, 4, 2]}
         />
         <EffectComposer enableNormalPass={false}>
-          <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
+          <N8AO color="#0f002c" aoRadius={2} intensity={0.5} />
         </EffectComposer>
       </Canvas>
     </div>

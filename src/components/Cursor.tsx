@@ -9,43 +9,59 @@ const Cursor = () => {
     const cursor = cursorRef.current!;
     const mousePos = { x: 0, y: 0 };
     const cursorPos = { x: 0, y: 0 };
-    document.addEventListener("mousemove", (e) => {
+    const mouseMoveHandler = (e: MouseEvent) => {
       mousePos.x = e.clientX;
       mousePos.y = e.clientY;
-    });
+    };
+    
+    document.addEventListener("mousemove", mouseMoveHandler);
+    
+    let animationFrameId: number;
     requestAnimationFrame(function loop() {
-      if (!hover) {
+      if (!hover && cursor) {
         const delay = 6;
         cursorPos.x += (mousePos.x - cursorPos.x) / delay;
         cursorPos.y += (mousePos.y - cursorPos.y) / delay;
-        gsap.to(cursor, { x: cursorPos.x, y: cursorPos.y, duration: 0.1 });
-        // cursor.style.transform = `translate(${cursorPos.x}px, ${cursorPos.y}px)`;
+        gsap.set(cursor, { x: cursorPos.x, y: cursorPos.y });
       }
-      requestAnimationFrame(loop);
+      animationFrameId = requestAnimationFrame(loop);
     });
-    document.querySelectorAll("[data-cursor]").forEach((item) => {
-      const element = item as HTMLElement;
-      element.addEventListener("mouseover", (e: MouseEvent) => {
-        const target = e.currentTarget as HTMLElement;
-        const rect = target.getBoundingClientRect();
 
-        if (element.dataset.cursor === "icons") {
-          cursor.classList.add("cursor-icons");
+    const handleMouseOver = (e: Event) => {
+      const target = e.currentTarget as HTMLElement;
+      const rect = target.getBoundingClientRect();
+      const cursorType = target.dataset.cursor;
 
-          gsap.to(cursor, { x: rect.left, y: rect.top, duration: 0.1 });
-          //   cursor.style.transform = `translate(${rect.left}px,${rect.top}px)`;
-          cursor.style.setProperty("--cursorH", `${rect.height}px`);
-          hover = true;
-        }
-        if (element.dataset.cursor === "disable") {
-          cursor.classList.add("cursor-disable");
-        }
-      });
-      element.addEventListener("mouseout", () => {
-        cursor.classList.remove("cursor-disable", "cursor-icons");
-        hover = false;
-      });
+      if (cursorType === "icons") {
+        cursor.classList.add("cursor-icons");
+        gsap.to(cursor, { x: rect.left, y: rect.top, duration: 0.1 });
+        cursor.style.setProperty("--cursorH", `${rect.height}px`);
+        hover = true;
+      }
+      if (cursorType === "disable") {
+        cursor.classList.add("cursor-disable");
+      }
+    };
+
+    const handleMouseOut = () => {
+      cursor.classList.remove("cursor-disable", "cursor-icons");
+      hover = false;
+    };
+
+    const elements = document.querySelectorAll("[data-cursor]");
+    elements.forEach((item) => {
+      item.addEventListener("mouseover", handleMouseOver);
+      item.addEventListener("mouseout", handleMouseOut);
     });
+
+    return () => {
+      document.removeEventListener("mousemove", mouseMoveHandler);
+      cancelAnimationFrame(animationFrameId);
+      elements.forEach((item) => {
+        item.removeEventListener("mouseover", handleMouseOver);
+        item.removeEventListener("mouseout", handleMouseOut);
+      });
+    };
   }, []);
 
   return <div className="cursor-main" ref={cursorRef}></div>;

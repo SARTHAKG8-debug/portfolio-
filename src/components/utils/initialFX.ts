@@ -1,11 +1,23 @@
-import { SplitText } from "gsap-trial/SplitText";
+import { SplitText } from "gsap/SplitText";
 import gsap from "gsap";
 import { smoother } from "../Navbar";
 
+// Store previous instances for cleanup on re-runs
+let previousSplitTexts: SplitText[] = [];
+let previousTimelines: gsap.core.Timeline[] = [];
+
 export function initialFX() {
+  // Clean up previous SplitText instances and timelines
+  previousTimelines.forEach((tl) => tl.kill());
+  previousTimelines = [];
+  previousSplitTexts.forEach((st) => st.revert());
+  previousSplitTexts = [];
+
   document.body.style.overflowY = "auto";
-  smoother.paused(false);
-  document.getElementsByTagName("main")[0].classList.add("main-active");
+  if (smoother && typeof smoother.paused === "function") {
+    smoother.paused(false);
+  }
+  document.getElementsByTagName("main")[0]?.classList.add("main-active");
   gsap.to("body", {
     backgroundColor: "#0a0e17",
     duration: 0.5,
@@ -19,6 +31,7 @@ export function initialFX() {
       linesClass: "split-line",
     }
   );
+  previousSplitTexts.push(landingText);
   gsap.fromTo(
     landingText.chars,
     { opacity: 0, y: 80, filter: "blur(5px)" },
@@ -36,6 +49,7 @@ export function initialFX() {
   let TextProps = { type: "chars,lines", linesClass: "split-h2" };
 
   var landingText2 = new SplitText(".landing-h2-info", TextProps);
+  previousSplitTexts.push(landingText2);
   gsap.fromTo(
     landingText2.chars,
     { opacity: 0, y: 80, filter: "blur(5px)" },
@@ -75,6 +89,7 @@ export function initialFX() {
   var landingText3 = new SplitText(".landing-h2-info-1", TextProps);
   var landingText4 = new SplitText(".landing-h2-1", TextProps);
   var landingText5 = new SplitText(".landing-h2-2", TextProps);
+  previousSplitTexts.push(landingText3, landingText4, landingText5);
 
   LoopText(landingText2, landingText3);
   LoopText(landingText4, landingText5);
@@ -82,6 +97,7 @@ export function initialFX() {
 
 function LoopText(Text1: SplitText, Text2: SplitText) {
   var tl = gsap.timeline({ repeat: -1, repeatDelay: 1 });
+  previousTimelines.push(tl);
   const delay = 4;
   const delay2 = delay * 2 + 1;
 
